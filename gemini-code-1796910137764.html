@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GàTrốngĐaMê.com — Vlog &amp; Chia sẻ của Trần Duy Linh</title>
+  <meta name="description" content="GàTrốngĐaMê.com — Kênh vlog cá nhân kết hợp TikTok của Trần Duy Linh: Sinh vật cảnh, Hóa học THPT và Thú y." />
+  <style>
+    :root {
+      --primary: #b45309;
+      --primary-dark: #78350f;
+      --accent: #16a34a;
+      --teal: #0f4c81;
+      --bg: #fffbeb;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #fde68a;
+      --shadow: 0 10px 25px -5px rgba(120, 53, 15, 0.08);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      padding-bottom: 72px;
+    }
+    a { text-decoration: none; color: inherit; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .nav-wrap { display: flex; align-items: center; justify-content: space-between; height: 66px; }
+    .brand {
+      font-weight: 800; font-size: 1.08rem; color: var(--primary-dark);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .brand-badge {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), #ef4444);
+      color: #fff; display: inline-flex; align-items: center; justify-content: center;
+      font-size: 1.15rem;
+    }
+    nav ul { list-style: none; display: flex; gap: 20px; align-items: center; }
+    nav a { font-size: 0.93rem; font-weight: 600; }
+    nav a:hover { color: var(--primary); }
+    .nav-cta {
+      background: #0f172a; color: #fff !important;
+      padding: 8px 15px; border-radius: 999px;
+    }
+
+    .hero {
+      padding: 52px 0 44px;
+      background: radial-gradient(circle at top right, #fef08a 0%, transparent 45%),
+                  radial-gradient(circle at bottom left, #dcfce7 0%, transparent 45%);
+    }
+    .hero-grid { display: grid; grid-template-columns: 1.35fr 0.85fr; gap: 34px; align-items: center; }
+    .pill {
+      display: inline-block; background: #fef3c7; color: var(--primary-dark);
+      font-weight: 700; font-size: 0.84rem; padding: 6px 14px; border-radius: 999px; margin-bottom: 14px;
+    }
+    .hero h1 { font-size: clamp(1.85rem, 4vw, 2.75rem); line-height: 1.2; margin-bottom: 10px; color: #0f172a; }
+    .hero h1 span { color: var(--primary); }
+    .hero-sub { font-weight: 700; color: var(--teal); margin-bottom: 14px; }
+    .hero-desc { color: #475569; margin-bottom: 24px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 11px 18px; border-radius: 10px; font-weight: 700; font-size: 0.92rem;
+      cursor: pointer; border: none; transition: 0.15s;
+    }
+    .btn-tiktok { background: #0f172a; color: #fff; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-zalo { background: #0068ff; color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid #cbd5e1; }
+    .btn-sm { padding: 7px 12px; font-size: 0.84rem; border-radius: 8px; }
+
+    .card {
+      background: var(--surface); border: 1px solid #e2e8f0; border-radius: var(--radius);
+      padding: 24px; box-shadow: var(--shadow);
+    }
+    .profile-card { text-align: center; border-radius: 22px; }
+    .avatar-box {
+      width: 110px; height: 110px; margin: 0 auto 14px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      font-size: 2.3rem; font-weight: 800;
+    }
+
+    section { padding: 54px 0; }
+    .section-head { text-align: center; max-width: 680px; margin: 0 auto 32px; }
+    .section-head h2 { font-size: clamp(1.5rem, 3vw, 2.05rem); margin-bottom: 8px; color: #0f172a; }
+    .section-head p { color: var(--muted); }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .series-badge {
+      display: inline-block; font-size: 0.78rem; font-weight: 700; padding: 4px 10px;
+      border-radius: 8px; background: #fef3c7; color: var(--primary-dark); margin-bottom: 10px;
+    }
+    .card h3 { font-size: 1.15rem; margin-bottom: 8px; color: #0f172a; }
+    .card p { font-size: 0.94rem; color: #475569; }
+
+    .tree-list { list-style: none; }
+    .tree-list .tree-list { margin-left: 20px; padding-left: 14px; border-left: 2px solid #e2e8f0; margin-top: 6px; }
+    .tree-item { margin-bottom: 8px; }
+    .tree-row {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      padding: 9px 12px; border-radius: 10px; background: #f8fafc; cursor: pointer; font-weight: 600;
+    }
+    .collapsed > .tree-list { display: none; }
+
+    .contact-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 24px; }
+    .info-row { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f1f5f9; }
+    .info-row:last-child { border-bottom: none; }
+    .info-lbl { font-weight: 700; min-width: 115px; color: #334155; }
+    .bank-box {
+      background: linear-gradient(145deg, #0f4c81 0%, #0b3963 100%);
+      color: #fff; border-radius: var(--radius); padding: 26px; box-shadow: var(--shadow);
+    }
+    .stk-line { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
+    .stk-num { font-size: 1.35rem; font-weight: 800; color: #fde047; }
+    .btn-copy { background: #fff; color: #0f4c81; border: none; padding: 6px 12px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .qr-box { background: #fff; border-radius: 12px; padding: 12px; text-align: center; color: #1e293b; margin-top: 14px; }
+    .qr-box img { width: 140px; height: 140px; display: block; margin: 0 auto 6px; }
+
+    footer { background: #0f172a; color: #cbd5e1; text-align: center; padding: 24px 20px; font-size: 0.9rem; }
+
+    .quick-float { position: fixed; bottom: 14px; right: 14px; display: flex; gap: 10px; z-index: 99; }
+    .float-btn { padding: 11px 15px; border-radius: 999px; color: #fff; font-weight: 700; font-size: 0.88rem; box-shadow: 0 8px 20px rgba(0,0,0,0.22); }
+    .float-call { background: var(--accent); }
+    .float-zalo { background: #0068ff; }
+
+    @media (max-width: 900px) {
+      .hero-grid, .grid-3, .contact-grid { grid-template-columns: 1fr; }
+      nav ul { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container nav-wrap">
+      <a href="#" class="brand">
+        <span class="brand-badge">🐓</span>
+        <span>GàTrốngĐaMê.com</span>
+      </a>
+      <nav>
+        <ul>
+          <li><a href="#chuoi-vlog">Chuỗi Vlog TikTok</a></li>
+          <li><a href="#kho-noi-dung">Kho tài liệu &amp; Mục lục</a></li>
+          <li><a href="#lien-he" class="nav-cta">Liên hệ &amp; Chuyển khoản</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="pill">Vlog Cá Nhân • Kết Hợp TikTok &amp; Website</span>
+        <h1>Chào mừng đến với <span>GàTrốngĐaMê.com</span></h1>
+        <p class="hero-sub">Trần Duy Linh • Sinh vật cảnh • Giảng dạy Hóa học THPT • Thú y</p>
+        <p class="hero-desc">
+          Nơi ghi lại những thước phim vlog thực tế về đam mê sinh vật cảnh, góc nhìn khoa học từ giảng dạy Hóa học THPT và kinh nghiệm chăm sóc sức khỏe vật nuôi hằng ngày.
+        </p>
+        <div class="hero-actions">
+          <a id="tiktokMainBtn" href="https://www.tiktok.com/" target="_blank" rel="noopener" class="btn btn-tiktok">🎵 Xem kênh TikTok Gà Trống Đa Mê</a>
+          <a href="#kho-noi-dung" class="btn btn-primary">📂 Xem kho tài liệu &amp; mục lục</a>
+          <a href="https://zalo.me/0906689883" target="_blank" rel="noopener" class="btn btn-zalo">💬 Zalo: 0906 689 883</a>
+        </div>
+      </div>
+
+      <div class="card profile-card">
+        <div class="avatar-box">🐓</div>
+        <h3>Gà Trống Đa Mê</h3>
+        <p style="font-size:0.9rem; color:var(--muted); margin-bottom:10px;">Trần Duy Linh — GàTrốngĐaMê.com</p>
+        <p style="font-size:0.88rem; color:#334155;">
+          Video ngắn trên TikTok + Tài liệu &amp; ghi chép chi tiết trên Website.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 Tuyến nội dung Vlog TikTok -->
+  <section id="chuoi-vlog">
+    <div class="container">
+      <div class="section-head">
+        <h2>3 Tuyến Vlog Chính Kết Hợp TikTok &amp; Web</h2>
+        <p>Mỗi video ngắn trên TikTok đều có thể dẫn về mục chi tiết tương ứng trên trang web</p>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <span class="series-badge">Series 1 • Đam mê &amp; Đời sống</span>
+          <h3>Vlog Gà Trống Đa Mê &amp; Sinh vật cảnh</h3>
+          <p>Quay trực tiếp quá trình tuyển chọn, chăm sóc, theo dõi từng dòng giống, chia sẻ kinh nghiệm thực tế và những câu chuyện đời thường mộc mạc.</p>
+        </div>
+
+        <div class="card">
+          <span class="series-badge">Series 2 • Học tập &amp; Khoa học</span>
+          <h3>Góc Hóa học THPT dễ hiểu</h3>
+          <p>Tóm gọn mẹo giải nhanh, bản chất phản ứng, thí nghiệm/mô phỏng và đường link tài liệu ôn tập đầy đủ để học sinh lưu về xem lại.</p>
+        </div>
+
+        <div class="card">
+          <span class="series-badge">Series 3 • Sức khỏe vật nuôi</span>
+          <h3>Chăm sóc &amp; Phòng bệnh Thú y</h3>
+          <p>Chia sẻ các lưu ý quan sát dấu hiệu sớm, giữ vệ sinh môi trường sống, dinh dưỡng hợp lý và cách kết nối tư vấn nhanh khi cần.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Kho tài liệu / Mục lục mở rộng từ Web -->
+  <section id="kho-noi-dung" style="background:#fef3c7;">
+    <div class="container">
+      <div class="section-head">
+        <h2>Mục Lục Tài Liệu &amp; Chủ Đề Trên Web</h2>
+        <p>Phần mở rộng mà video TikTok ngắn khó chứa hết: lưu trữ chuyên đề, ghi chú và đường dẫn</p>
+      </div>
+
+      <div class="card">
+        <ul class="tree-list" id="vlogTree">
+          <li class="tree-item">
+            <div class="tree-row" onclick="this.parentElement.classList.toggle('collapsed')">
+              <span>📁 1. Vlog Gà Trống Đa Mê &amp; Sinh vật cảnh</span>
+              <span style="font-size:0.82rem; color:var(--muted);">Bấm mở/thu gọn</span>
+            </div>
+            <ul class="tree-list">
+              <li class="tree-item"><div class="tree-row"><span>🎬 Nhật ký chăm sóc &amp; theo dõi giống hằng ngày</span></div></li>
+              <li class="tree-item"><div class="tree-row"><span>📌 Lưu ý môi trường sống, chuồng trại &amp; chế độ ăn</span></div></li>
+            </ul>
+          </li>
+
+          <li class="tree-item">
+            <div class="tree-row" onclick="this.parentElement.classList.toggle('collapsed')">
+              <span>📁 2. Giảng dạy Hóa học THPT</span>
+              <span style="font-size:0.82rem; color:var(--muted);">Bấm mở/thu gọn</span>
+            </div>
+            <ul class="tree-list">
+              <li class="tree-item"><div class="tree-row"><span>📘 Chuyên đề &amp; bài tập Hóa học Lớp 10 – 11 – 12</span></div></li>
+              <li class="tree-item"><div class="tree-row"><span>🎥 Liên kết bài giảng chi tiết &amp; tài liệu ôn tập</span></div></li>
+            </ul>
+          </li>
+
+          <li class="tree-item">
+            <div class="tree-row" onclick="this.parentElement.classList.toggle('collapsed')">
+              <span>📁 3. Lĩnh vực Thú y</span>
+              <span style="font-size:0.82rem; color:var(--muted);">Bấm mở/thu gọn</span>
+            </div>
+            <ul class="tree-list">
+              <li class="tree-item"><div class="tree-row"><span>🩺 Hướng dẫn phòng bệnh chủ động &amp; chăm sóc định kỳ</span></div></li>
+              <li class="tree-item"><div class="tree-row"><span>📞 Kênh trao đổi nhanh qua Zalo / Điện thoại</span></div></li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Liên hệ & Ngân hàng -->
+  <section id="lien-he">
+    <div class="container">
+      <div class="section-head">
+        <h2>Kết nối với Gà Trống Đa Mê</h2>
+        <p>Thông tin liên hệ trực tiếp và tài khoản giao dịch của Trần Duy Linh</p>
+      </div>
+
+      <div class="contact-grid">
+        <div class="card">
+          <h3 style="margin-bottom:12px;">Thông tin liên hệ</h3>
+          <div class="info-row"><span class="info-lbl">Biệt danh / Web:</span><span><strong>Gà Trống Đa Mê</strong> (GàTrốngĐaMê.com)</span></div>
+          <div class="info-row"><span class="info-lbl">Chủ kênh:</span><span><strong>Trần Duy Linh</strong></span></div>
+          <div class="info-row"><span class="info-lbl">Điện thoại / Zalo:</span><span><a href="tel:0906689883" style="color:var(--teal); font-weight:700;">0906 689 883</a></span></div>
+          <div class="info-row"><span class="info-lbl">Facebook:</span><span><a href="https://www.facebook.com/search/top?q=0906689883" target="_blank" rel="noopener" style="color:var(--teal); font-weight:700;">0906689883</a></span></div>
+          <div class="info-row"><span class="info-lbl">Email:</span><span><a href="mailto:tranduylinh529527979@gmail.com" style="color:var(--teal); font-weight:700;">tranduylinh529527979@gmail.com</a></span></div>
+        </div>
+
+        <div class="bank-box">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size:1.15rem;">NGÂN HÀNG MBBANK</strong>
+            <span style="background:rgba(255,255,255,0.18); padding:3px 10px; border-radius:999px; font-size:0.8rem;">VietQR 24/7</span>
+          </div>
+          <div style="background:rgba(255,255,255,0.1); border-radius:12px; padding:14px; margin-top:12px;">
+            <div style="margin-bottom:8px;">
+              <small style="opacity:0.8; display:block;">CHỦ TÀI KHOẢN</small>
+              <strong>TRAN DUY LINH</strong>
+            </div>
+            <div>
+              <small style="opacity:0.8; display:block;">SỐ TÀI KHOẢN</small>
+              <div class="stk-line">
+                <span class="stk-num" id="stkText">529527979</span>
+                <button type="button" class="btn-copy" id="copyBtn" onclick="copySTK()">Sao chép STK</button>
+              </div>
+            </div>
+          </div>
+          <div class="qr-box">
+            <img src="https://img.vietqr.io/image/MB-529527979-compact2.png?accountName=TRAN%20DUY%20LINH" alt="QR MB Bank Trần Duy Linh" loading="lazy" />
+            <span style="font-size:0.8rem; color:var(--muted); font-weight:600;">Quét mã QR để chuyển khoản nhanh</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <strong>GàTrốngĐaMê.com</strong> — Vlog &amp; Chia sẻ của <strong>Trần Duy Linh</strong> | ĐT/Zalo/FB: 0906 689 883
+    </div>
+  </footer>
+
+  <div class="quick-float">
+    <a href="tel:0906689883" class="float-btn float-call">📞 Gọi điện</a>
+    <a href="https://zalo.me/0906689883" target="_blank" rel="noopener" class="float-btn float-zalo">💬 Zalo</a>
+  </div>
+
+  <script>
+    function copySTK() {
+      const stk = document.getElementById("stkText").innerText;
+      const btn = document.getElementById("copyBtn");
+      navigator.clipboard.writeText(stk).then(() => {
+        btn.innerText = "Đã sao chép ✓";
+        setTimeout(() => btn.innerText = "Sao chép STK", 2000);
+      });
+    }
+  </script>
+</body>
+</html>
