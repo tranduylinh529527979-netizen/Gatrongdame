@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cơ Sở Dữ Liệu Tĩnh — Hóa Học THPT 10, 11, 12 (GDPT 2018)</title>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-dark: #0a355c;
+      --primary-light: #e0f2fe;
+      --accent: #0d9488;
+      --amber: #d97706;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    header {
+      background: linear-gradient(135deg, var(--primary) 0%, #0b3963 100%);
+      color: #fff;
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(15, 76, 129, 0.2);
+    }
+    .brand h1 { font-size: 1.2rem; font-weight: 800; }
+    .brand p { font-size: 0.82rem; opacity: 0.88; }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn:hover { background: rgba(255,255,255,0.28); }
+    .btn-solid {
+      background: #16a34a;
+      border-color: #16a34a;
+    }
+    .btn-solid:hover { background: #15803d; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 18px;
+      padding: 18px;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+      flex: 1;
+    }
+
+    /* Sidebar cây thư mục */
+    .sidebar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      max-height: calc(100vh - 110px);
+      position: sticky;
+      top: 18px;
+    }
+    .filter-row { display: flex; gap: 6px; margin-bottom: 10px; }
+    .chip {
+      flex: 1;
+      text-align: center;
+      padding: 6px 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .search-box {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.86rem;
+      margin-bottom: 10px;
+      outline: none;
+    }
+    .search-box:focus { border-color: var(--primary); }
+    .tree-scroll { overflow-y: auto; flex: 1; padding-right: 4px; }
+
+    .grade-block { margin-bottom: 10px; }
+    .grade-head {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-weight: 800;
+      font-size: 0.88rem;
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .chap-block { margin: 6px 0 6px 10px; border-left: 2px solid #cbd5e1; padding-left: 8px; }
+    .chap-head {
+      font-weight: 700;
+      font-size: 0.83rem;
+      color: #1e293b;
+      padding: 5px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+    }
+    .chap-head:hover { background: #f1f5f9; }
+    .lesson-list { margin-left: 8px; }
+    .lesson-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: none;
+      border: none;
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 0.81rem;
+      color: #334155;
+      cursor: pointer;
+      margin-bottom: 2px;
+    }
+    .lesson-btn:hover { background: #f1f5f9; }
+    .lesson-btn.active {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+    }
+    .collapsed > .chap-children, .collapsed > .lesson-list { display: none; }
+
+    /* Khu vực nội dung chi tiết bên phải */
+    .main-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      min-height: 500px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary);
+      margin-right: 6px;
+      margin-bottom: 8px;
+    }
+    .badge-11 { background: #dcfce7; color: #15803d; }
+    .badge-12 { background: #fef3c7; color: #b45309; }
+    .badge-exam { background: #fee2e2; color: #b91c1c; }
+    .detail-title { font-size: 1.45rem; font-weight: 800; color: var(--text); margin-bottom: 6px; }
+    .detail-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 18px; }
+
+    .section-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+      background: #f8fafc;
+    }
+    .section-card h3 {
+      font-size: 0.98rem;
+      color: var(--primary-dark);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .section-card ul { padding-left: 20px; }
+    .section-card li { margin-bottom: 5px; font-size: 0.92rem; }
+    .formula-box {
+      background: #fff;
+      border-left: 4px solid var(--accent);
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 0.92rem;
+      margin-top: 8px;
+    }
+    .qa-item {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .qa-q { font-weight: 700; font-size: 0.92rem; margin-bottom: 6px; }
+    .qa-a {
+      display: none;
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed #cbd5e1;
+      font-size: 0.88rem;
+      color: #166534;
+    }
+    .qa-item.open .qa-a { display: block; }
+    .qa-toggle {
+      background: var(--primary-light);
+      color: var(--primary);
+      border: none;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .link-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    .ext-link {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .ext-yt { background: #fee2e2; color: #b91c1c; }
+    .ext-az { background: var(--primary-light); color: var(--primary); }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 18px 0;
+    }
+    .stat-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+    }
+    .stat-num { font-size: 1.5rem; font-weight: 800; color: var(--primary); }
+    .stat-label { font-size: 0.8rem; color: var(--muted); }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; max-height: 380px; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <h1>⚗️ Cơ Sở Dữ Liệu Tĩnh — Hóa Học THPT (Khối 10 – 11 – 12)</h1>
+      <p>Thầy Trần Duy Linh • Gà Trống Đa Mê | Xem trước ngoại tuyến toàn bộ bài học, lý thuyết, công thức, ví dụ & đề thi</p>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn" onclick="toggleAllFolders(false)">Mở hết cây</button>
+      <button type="button" class="btn" onclick="toggleAllFolders(true)">Thu gọn cây</button>
+      <button type="button" class="btn btn-solid" onclick="exportCSV()">⬇ Xuất ra CSV cho Google Sheets</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- Cột trái: Cây thư mục -->
+    <aside class="sidebar">
+      <div class="filter-row">
+        <button type="button" class="chip active" onclick="setGradeFilter('all', this)">Tất cả</button>
+        <button type="button" class="chip" onclick="setGradeFilter('10', this)">Lớp 10</button>
+        <button type="button" class="chip" onclick="setGradeFilter('11', this)">Lớp 11</button>
+        <button type="button" class="chip" onclick="setGradeFilter('12', this)">Lớp 12</button>
+      </div>
+      <input type="text" id="searchInput" class="search-box" placeholder="🔍 Tìm tên bài, chương, đề thi..." oninput="renderTree()" />
+      <div class="tree-scroll" id="treeContainer"></div>
+    </aside>
+
+    <!-- Cột phải: Nội dung chi tiết -->
+    <main class="main-panel" id="detailPanel"></main>
+  </div>
+
+  <script>
+    const DB = [
+      {
+        grade: "10",
+        title: "Hóa học 10 — GDPT 2018",
+        chapters: [
+          {
+            id: "K10_C1",
+            title: "Chương 1: Cấu tạo nguyên tử",
+            lessons: [
+              {
+                id: "K10_C1_B1",
+                type: "Bai_hoc",
+                title: "Thành phần của nguyên tử & Nguyên tố hóa học",
+                summary: [
+                  "Nguyên tử gồm hạt nhân (chứa proton mang điện +1 và neutron không mang điện) và lớp vỏ (electron mang điện -1).",
+                  "Trong nguyên tử trung hòa về điện: số p = số e = Z.",
+                  "Số khối A = Z + N. Ký hiệu nguyên tử: ᴬ_Z X."
+                ],
+                formulas: [
+                  "Tổng số hạt trong nguyên tử: S = 2Z + N",
+                  "Nguyên tử khối trung bình: Ā = (A₁·x₁ + A₂·x₂ + ...)/100"
+                ],
+                examples: [
+                  { q: "Nguyên tử X có Z = 11, N = 12. Tính số khối A và tổng số hạt.", a: "A = Z + N = 11 + 12 = 23. Tổng số hạt = 2Z + N = 22 + 12 = 34 hạt." },
+                  { q: "Đồng có 2 đồng vị ⁶³Cu (73%) và ⁶⁵Cu (27%). Tính nguyên tử khối trung bình của Cu.", a: "Ā = (63×73 + 65×27) / 100 = 63,54." }
+                ],
+                video: "https://www.youtube.com/watch?v=VIDEO_K10_B1",
+                quiz: "https://azota.vn/de-thi/BAI_TAP_K10_B1"
+              },
+              {
+                id: "K10_C1_B2",
+                type: "Bai_hoc",
+                title: "Cấu trúc lớp vỏ electron & Cấu hình electron",
+                summary: [
+                  "Các lớp electron: K (n=1), L (n=2), M (n=3), N (n=4)... Số e tối đa ở lớp n là 2n².",
+                  "Phân lớp s tối đa 2e, p tối đa 6e, d tối đa 10e, f tối đa 14e.",
+                  "Thứ tự mức năng lượng: 1s 2s 2p 3s 3p 4s 3d 4p..."
+                ],
+                formulas: [
+                  "Số e tối đa của lớp thứ n: 2n² (với n ≤ 4)",
+                  "Số e lớp ngoài cùng: 1–3 (thường kim loại), 5–7 (thường phi kim), 8 (khí hiếm, trừ He có 2e)"
+                ],
+                examples: [
+                  { q: "Viết cấu hình electron của nguyên tử Fe (Z = 26).", a: "Thứ tự mức năng lượng: 1s²2s²2p⁶3s²3p⁶4s²3d⁶ → Cấu hình e: [Ar]3d⁶4s²." }
+                ],
+                video: "https://www.youtube.com/watch?v=VIDEO_K10_B2",
+                quiz: "https://azota.vn/de-thi/BAI_TAP_K10_B2"
+              }
+            ]
+          },
+          {
+            id: "K10_C2",
+            title: "Chương 2 & 3: Bảng tuần hoàn & Liên kết hóa học",
+            lessons: [
+              {
+                id: "K10_C2_B1",
+                type: "Bai_hoc",
+                title: "Xu hướng biến đổi tính chất & Định luật tuần hoàn",
+                summary: [
+                  "Trong một chu kỳ (trái → phải): bán kính giảm, độ âm điện tăng, tính kim loại giảm, tính phi kim tăng.",
+                  "Trong một nhóm A (trên → dưới): bán kính tăng, độ âm điện giảm, tính kim loại tăng, tính phi kim giảm."
+                ],
+                formulas: [
+                  "Quy tắc octet: xu hướng đạt cấu hình bền vững 8e lớp ngoài cùng (hoặc 2e với He)."
+                ],
+                examples: [
+                  { q: "Sắp xếp các nguyên tố Na (Z=11), Mg (Z=12), Al (Z=13) theo chiều tăng dần độ âm điện.", a: "Cùng chu kỳ 3, Z tăng nên độ âm điện tăng: Na < Mg < Al." }
+                ],
+                video: "https://www.youtube.com/watch?v=VIDEO_K10_B3",
+                quiz: "https://azota.vn/de-thi/BAI_TAP_K10_B3"
+              },
+              {
+                id: "K10_C2_B2",
+                type: "Bai_hoc",
+                title: "Liên kết ion, liên kết cộng hóa trị & Liên kết hydrogen",
+                summary: [
+                  "Liên kết ion hình thành do lực hút tĩnh điện giữa cation kim loại và anion phi kim (Δχ ≥ 1,7).",
+                  "Liên kết cộng hóa trị hình thành do sự dùng chung cặp electron (0 ≤ Δχ < 1,7).",
+                  "Liên kết hydrogen làm tăng nhiệt độ sôi và độ tan trong nước của H₂O, NH₃, alcohol..."
+                ],
+                formulas: [
+                  "Phân loại nhanh theo hiệu độ âm điện Δχ = |χ₁ - χ₂|"
+                ],
+                examples: [
+                  { q: "Vì sao nước (H₂O) có nhiệt độ sôi cao bất thường so với H₂S?", a: "Vì giữa các phân tử H₂O tạo được liên kết hydrogen liên phân tử bền hơn tương tác van der Waals ở H₂S." }
+                ],
+                video: "https://www.youtube.com/watch?v=VIDEO_K10_B4",
+                quiz: "https://azota.vn/de-thi/BAI_TAP_K10_B4"
+              }
+            ]
+          },
+          {
+            id: "K10_C4",
+            title: "Chương 4 & 5: Oxi hóa – khử & Năng lượng hóa học",
+            lessons: [
+              {
+                id: "K10_C4_B1",
+                type: "Bai_hoc",
+                title: "Phản ứng oxi hóa – khử & Cân bằng thăng bằng electron",
+                summary: [
+                  "Chất khử cho electron (số oxi hóa tăng); chất oxi hóa nhận electron (số oxi hóa giảm).",
+                  "Tổng số electron chất khử cho bằng tổng số electron chất oxi hóa nhận."
+                ],
+                formulas: [
+                  "Khử cho – O nhận | Quá trình oxi hóa gắn với chất khử"
+                ],
+                examples: [
+                  { q: "Xác định chất khử trong phản ứng: Zn + 2HCl → ZnCl₂ + H₂↑", a: "Zn tăng số oxi hóa từ 0 lên +2 nên Zn là chất khử." }
+                ],
+                video: "https://www.youtube.com/watch?v=VIDEO_K10_B5",
+                quiz: "https://azota.vn/de-thi/BAI_TAP_K10_B5"
+              },
+              {
+                id: "K10_C5_B1",
+                type: "Bai_hoc",
+                title: "Biến thiên enthalpy chuẩn (ΔᵣH°₂₉₈)",
+                summary: [
+                  "ΔᵣH°₂₉₈ < 0: phản ứng tỏa nhiệt (giải phóng nhiệt ra môi trường).",
+                  "ΔᵣH°₂₉₈ > 0: phản ứng thu nhiệt (hấp thụ nhiệt từ môi trường)."
+                ],
+                formulas: [
+                  "Theo nhiệt tạo thành chuẩn: ΔᵣH°₂₉₈ = Σ ΔfH°₂₉₈(sp) - Σ ΔfH°₂₉₈(cđ)",
+                  "Theo năng lượng liên kết: ΔᵣH°₂₉₈ = Σ E_b(cđ) - Σ E_b(sp)"
+                ],
+                examples: [
+                  { q: "Nếu ΔᵣH°₂₉₈ = -890 kJ/mol (đốt cháy CH₄) thì đây là phản ứng gì?", a: "Vì ΔᵣH°₂₉₈ < 0 nên đây là phản ứng tỏa nhiệt mạnh." }
+                ],
+                video: "https://www.youtube.com/watch?v=VIDEO_K10_B6",
+                quiz: "https://azota.vn/de-thi/BAI_TAP_K10_B6"
+              }
+            ]
+          },
+          {
+            id: "K10_KT",
+            title: "Đề kiểm tra Giữa kỳ & Cuối kỳ (Khối 10)",
+            lessons: [
+              {
+                id: "K10_KT_GK1",
+                type: "De_thi",
+                title: "Đề ôn tập Giữa học kỳ 1 – Hóa học 10",
+                summary: [
+                  "Phạm vi: Cấu tạo nguyên tử, cấu hình electron, bảng tuần hoàn các nguyên tố.",
+                  "Cấu trúc mới: Phần I (18 câu trắc nghiệm), Phần II (4 câu Đúng/Sai), Phần III (6 câu trả lời ngắn)."
+                ],
+                formulas: ["Thời gian làm bài: 45 phút | Thang điểm: 10,0"],
+                examples: [
+                  { q: "Câu hỏi mẫu: Nguyên tố X thuộc chu kỳ 3, nhóm VIA. Cấu hình electron lớp ngoài cùng của X là gì?", a: "3s²3p⁴ (Sulfur, Z = 16)." }
+                ],
+                video: "https://www.youtube.com/watch?v=VIDEO_K10_GK1",
+                quiz: "https://azota.vn/de-thi/DE_K10_GK1"
+              },
+              {
+                id: "K10_KT_CK2",
+                type: "De_thi",
+                title: "Đề ôn tập Cuối học kỳ 2 – Hóa học 10",
+                summary: [
+                  "Phạm vi: Năng lượng hóa học, tốc độ phản ứng và nguyên tố nhóm VIIA (Halogen).",
+                  "Chú trọng bài tập tính ΔᵣH°₂₉₈ và nhận biết ion halide (Cl⁻, Br⁻, I⁻)."
+                ],
+                formulas: ["Thuốc thử nhận biết ion halide: dung dịch AgNO₃"],
+                examples: [
+                  { q: "Màu kết tủa của AgCl, AgBr, AgI lần lượt là gì?", a: "AgCl: trắng; AgBr: vàng nhạt; AgI: vàng đậm." }
+                ],
+                video: "https://www.youtube.com/watch?v=VIDEO_K10_CK2",
+                quiz: "https://azota.vn/de-thi/DE_K10_CK2"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        grade: "11",
+        title: "Hóa học 11 — GDPT 2018",
+        chapters: [
+          {
+            id: "K11_C1",
+            title: "Chương 1: Cân bằng hóa học",
+            lessons: [
+              {
+                id: "K11_C1_B1",
+                type: "Bai_hoc",
+                title: "Hằng số cân bằng K_C & Chuyển dịch cân bằng",
+                summary: [
+                  "Tại trạng thái cân bằng, tốc độ phản ứng thuận bằng tốc độ phản ứng nghịch (v_t = v_n).",
+                  "Nguyên lý Le Chatelier: khi tác động nhiệt độ, nồng độ hoặc áp suất, cân bằng chuyển dịch theo chiều làm giảm tác động đó."
+                ],
+                formulas: [
+                  "aA + bB ⇌ cC + dD  ⇒  K_C = ([C]ᶜ · [D]ᵈ) / ([A]ᵃ · [B]ᵇ)",
+                  "Chất rắn nguyên chất không đưa vào biểu thức K_C."
+                ],
+                examples: [
+                  { q: "Với phản ứng tỏa nhiệt (ΔᵣH < 0), khi tăng nhiệt độ thì cân bằng chuyển dịch theo chiều nào?", a: "Chuyển dịch theo chiều nghịch (chiều thu nhiệt)." }
+                ],
+                video: "https://www.youtube.com/watch?v=VIDEO_K11_B1",
+                quiz: "https://azota.vn/de-thi/BAI_TAP_K11_B1"
+              },
+              {
+                id: "K11_C1_B2",
+                type: "Bai_hoc",
+                title: "Cân bằng trong dung dịch nước & pH",
+                summary: [
+                  "Môi trường acid: pH < 7 ([H⁺] > 10⁻⁷ M).",
+                  "Môi trường trung tính: pH = 7. Môi trường base: pH > 7."
+                ],
+                formulas: [
+                  "pH = -lg[H⁺]  |  pOH = -lg[OH⁻]  |  pH + pOH = 14 (ở 25°C)"
+                ],
+                examples: [
+                  { q: "Tính pH của dung dịch HCl 0,001 M.", a: "[H⁺] = 10⁻³ M ⇒ pH = 3." }
+                ],
+                video: "https://www.youtube.com/watch?v=VIDEO_K11_B2",
+                quiz: "https://azota.vn/de-thi/BAI_TAP_K11_B2"
+              }
+            ]
+          },
+          {
+            id: "K11_C2",
+            title: "Chương 2 & 3: Nitrogen – Sulfur & Đại cương hữu cơ",
+            lessons: [
+              {
+                id: "K11_C2_B1",
+                type: "Bai_hoc",
+                title: "Ammonia (NH₃), Muối ammonium & Sulfuric acid (H₂SO₄)",
+                summary: [
+                  "NH₃ có tính base yếu và tính khử; tan rất tốt trong nước.",
+                  "H₂SO₄ đặc có tính oxi hóa mạnh và tính háo nước (cần cẩn trọng khi pha loãng: rót từ từ acid vào nước)."
+                ],
+                formulas: [
+                  "Tổng hợp NH₃ (Haber-Bosch): N₂ + 3H₂ ⇌ 2NH₃ (ΔᵣH < 0)"
+                ],
+                examples: [
+                  { q: "Khi pha loãng H₂SO₄ đặc, ta rót nước vào acid hay rót acid vào nước?", a: "Phải rót từ từ acid đặc vào nước và khuấy đều để tránh sôi bắn gây bỏng." }
+                ],
+                video: "https://www.youtube.com/watch?v=VIDEO_K11_B3",
+                quiz: "https://azota.vn/de-thi/BAI_TAP_K11_B3"
+              },
+              {
+                id: "K11_C3_B1",
+                type: "Bai_hoc",
+                title: "Alkane, Alkene, Alkyne & Alcohol – Phenol",
+                summary: [
+                  "Alkene (CₙH₂ₙ) tham gia phản ứng cộng (H₂, Br₂, HX, H₂O) và trùng hợp.",
+                  "Ethanol có phản ứng với Na, oxi hóa tạo aldehyde; Phenol có tính acid yếu và phản ứng thế với nước bromine tạo kết tủa trắng."
+                ],
+                formulas: [
+                  "Quy tắc Markovnikov: H ưu tiên cộng vào C mang nhiều H hơn."
+                ],
+                examples: [
+                  { q: "Thuốc thử nhận biết nhanh Phenol và Ethanol?", a: "Nước bromine (Br₂): phenol tạo kết tủa trắng 2,4,6-tribromophenol, ethanol không hiện tượng." }
+                ],
+                video: "https://www.youtube.com/watch?v=VIDEO_K11_B4",
+                quiz: "https://azota.vn/de-thi/BAI_TAP_K11_B4"
+              }
+            ]
+          },
+          {
+            id: "K11_KT",
+            title: "Đề kiểm tra Giữa kỳ & Cuối kỳ (Khối 11)",
+            lessons: [
+              {
+                id: "K11_KT_GK1",
+                type: "De_thi",
+                title: "Đề ôn tập Giữa học kỳ 1 – Hóa học 11",
+                summary: [
+                  "Phạm vi: Cân bằng hóa học, pH, chuẩn độ acid–base và hợp chất của nitrogen."
+                ],
+                formulas: ["Công thức chuẩn độ: C₁·V₁ = C₂·V₂ (với đơn acid – đơn base)"],
+                examples: [
+                  { q: "Chuẩn độ 10 mL dung dịch HCl cần đúng 12 mL NaOH 0,1 M. Tính nồng độ HCl.", a: "C(HCl) = (0,1 × 12) / 10 = 0,12 M." }
+                ],
+                video: "https://www.youtube.com/watch?v=VIDEO_K11_GK1",
+                quiz: "https://azota.vn/de-thi/DE_K11_GK1"
+              },
+              {
+                id: "K11_KT_CK2",
+                type: "De_thi",
+                title: "Đề ôn tập Cuối học kỳ 2 – Hóa học 11",
+                summary: [
+                  "Phạm vi: Hydrocarbon, dẫn xuất halogen, alcohol, phenol, aldehyde, ketone và carboxylic acid."
+                ],
+                formulas: ["Phản ứng tráng bạc nhận biết aldehyde: thuốc thử Tollens [Ag(NH₃)₂]OH"],
+                examples: [
+                  { q: "Hợp chất nào vừa tác dụng với Na, vừa tác dụng với NaHCO₃ giải phóng khí CO₂?", a: "Carboxylic acid (ví dụ CH₃COOH)." }
+                ],
+                video: "https://www.youtube.com/watch?v=VIDEO_K11_CK2",
+                quiz: "https://azota.vn/de-thi/DE_K11_CK2"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        grade: "12",
+        title: "Hóa học 12 — GDPT 2018 & Ôn thi TN",
+        chapters: [
+          {
+            id: "K12_C1",
+            title: "Chương 1 & 2: Ester – Lipid & Carbohydrate",
+            lessons: [
+              {
+                id: "K12_C1_B1",
+                type: "Bai_hoc",
+                title: "Ester – Lipid & Xà phòng, chất giặt rửa",
+                summary: [
+                  "Ester no, đơn chức, mạch hở có công thức CₙH₂ₙO₂ (n ≥ 2).",
+                  "Phản ứng xà phòng hóa (thủy phân trong môi trường kiềm) là phản ứng một chiều.",
+                  "Chất béo là triester của glycerol với acid béo."
+                ],
+                formulas: [
+                  "RCOOR' + NaOH → RCOONa + R'OH",
+                  "Bảo toàn khối lượng: m_ester + m_NaOH = m_muối + m_alcohol"
+                ],
+                examples: [
+                  { q: "Đun nóng 8,8 g ethyl acetate với NaOH vừa đủ. Tính khối lượng muối thu được.", a: "n = 8,8/88 = 0,1 mol → m(CH₃COONa) = 0,1 × 82 = 8,2 g." }
+                ],
+                video: "https://www.youtube.com/watch?v=VIDEO_K12_B1",
+                quiz: "https://azota.vn/de-thi/BAI_TAP_K12_B1"
+              },
+              {
+                id: "K12_C2_B1",
+                type: "Bai_hoc",
+                title: "Carbohydrate: Glucose, Saccharose, Tinh bột & Cellulose",
+                summary: [
+                  "Glucose và fructose có phản ứng tráng bạc với thuốc thử Tollens; saccharose không có.",
+                  "Tinh bột tạo màu xanh tím đặc trưng với dung dịch iodine (I₂)."
+                ],
+                formulas: [
+                  "1 Glucose (C₆H₁₂O₆) → 2 Ag | Lên men: C₆H₁₂O₆ → 2C₂H₅OH + 2CO₂"
+                ],
+                examples: [
+                  { q: "Tráng bạc hoàn toàn 18 g glucose (H=100%). Tính khối lượng Ag tạo thành.", a: "n(glucose) = 0,1 mol ⇒ n(Ag) = 0,2 mol ⇒ m(Ag) = 21,6 g." }
+                ],
+                video: "https://www.youtube.com/watch?v=VIDEO_K12_B2",
+                quiz: "https://azota.vn/de-thi/BAI_TAP_K12_B2"
+              }
+            ]
+          },
+          {
+            id: "K12_C5",
+            title: "Chương 5 & 6: Pin điện, Điện phân & Đại cương kim loại",
+            lessons: [
+              {
+                id: "K12_C5_B1",
+                type: "Bai_hoc",
+                title: "Thế điện cực chuẩn & Sức điện động pin Galvani",
+                summary: [
+                  "Tại anode (-) xảy ra quá trình oxi hóa; tại cathode (+) xảy ra quá trình khử.",
+                  "Kim loại có thế điện cực chuẩn E° nhỏ hơn đóng vai trò anode."
+                ],
+                formulas: [
+                  "Sức điện động chuẩn của pin: E°_pin = E°(cathode) - E°(anode)"
+                ],
+                examples: [
+                  { q: "Cho E°(Zn²⁺/Zn) = -0,76 V và E°(Cu²⁺/Cu) = +0,34 V. Tính E°_pin của pin Zn–Cu.", a: "E°_pin = 0,34 - (-0,76) = 1,10 V." }
+                ],
+                video: "https://www.youtube.com/watch?v=VIDEO_K12_B3",
+                quiz: "https://azota.vn/de-thi/BAI_TAP_K12_B3"
+              },
+              {
+                id: "K12_C6_B1",
+                type: "Bai_hoc",
+                title: "Điện phân & Định luật Faraday",
+                summary: [
+                  "Trong bình điện phân: anode (+) xảy ra oxi hóa, cathode (-) xảy ra khử.",
+                  "Khối lượng kim loại thoát ra ở cathode tỷ lệ thuận với cường độ dòng điện và thời gian điện phân."
+                ],
+                formulas: [
+                  "m = (A · I · t) / (n · F)  với F = 96500 C/mol"
+                ],
+                examples: [
+                  { q: "Điện phân dung dịch CuSO₄ với I = 2 A trong 965 giây. Tính khối lượng Cu thu được.", a: "n_e = (2×965)/96500 = 0,02 mol ⇒ n(Cu) = 0,01 mol ⇒ m(Cu) = 0,64 g." }
+                ],
+                video: "https://www.youtube.com/watch?v=VIDEO_K12_B4",
+                quiz: "https://azota.vn/de-thi/BAI_TAP_K12_B4"
+              }
+            ]
+          },
+          {
+            id: "K12_TN",
+            title: "Ôn thi Tốt nghiệp THPT & Đề kiểm tra (Khối 12)",
+            lessons: [
+              {
+                id: "K12_TN_01",
+                type: "On_thi_TN",
+                title: "Đề minh họa Tốt nghiệp THPT – Đề số 01",
+                summary: [
+                  "Bám sát cấu trúc đề thi mới: 18 câu trắc nghiệm nhiều lựa chọn, 4 câu Đúng/Sai, 6 câu trả lời ngắn.",
+                  "Bao quát toàn bộ chuyên đề hữu cơ 12, điện hóa, đại cương kim loại, nhóm IA/IIA và phức chất."
+                ],
+                formulas: ["Thời gian làm bài: 50 phút | Có đáp án giải chi tiết"],
+                examples: [
+                  { q: "Dạng trả lời ngắn: Số liên kết peptide trong một phân tử tetrapeptide mạch hở là bao nhiêu?", a: "3 liên kết peptide (công thức: n - 1)." }
+                ],
+                video: "https://www.youtube.com/watch?v=VIDEO_K12_TN01",
+                quiz: "https://azota.vn/de-thi/DE_K12_TN01"
+              },
+              {
+                id: "K12_TN_02",
+                type: "On_thi_TN",
+                title: "Tổng ôn dạng Đúng/Sai & Trả lời ngắn – Hóa 12",
+                summary: [
+                  "Tập trung các bẫy lý thuyết thường gặp: tính chất ester, xà phòng hóa, carbohydrate, amine, amino acid và ăn mòn kim loại."
+                ],
+                formulas: ["Mẹo làm bài: đọc kỹ mệnh đề có từ 'tất cả', 'luôn luôn', 'chỉ'"],
+                examples: [
+                  { q: "Đúng hay Sai: Mọi peptide đều có phản ứng màu biuret với Cu(OH)₂ trong môi trường kiềm?", a: "SAI — chỉ từ tripeptide trở lên (≥ 2 liên kết peptide) mới có phản ứng màu biuret; dipeptide không có." }
+                ],
+                video: "https://www.youtube.com/watch?v=VIDEO_K12_TN02",
+                quiz: "https://azota.vn/de-thi/DE_K12_TN02"
+              }
+            ]
+          }
+        ]
+      }
+    ];
+
+    let gradeFilter = "all";
+    let selectedLessonId = null;
+
+    function badgeClass(g, type) {
+      if (type === "De_thi" || type === "On_thi_TN") return "badge-exam";
+      if (g === "11") return "badge-11";
+      if (g === "12") return "badge-12";
+      return "";
+    }
+
+    function typeLabel(type) {
+      if (type === "De_thi") return "Đề kiểm tra";
+      if (type === "On_thi_TN") return "Ôn thi TN THPT";
+      return "Bài học";
+    }
+
+    function setGradeFilter(g, el) {
+      gradeFilter = g;
+      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      el.classList.add("active");
+      renderTree();
+    }
+
+    function toggleAllFolders(collapse) {
+      document.querySelectorAll(".chap-block").forEach(b => {
+        b.classList.toggle("collapsed", collapse);
+      });
+    }
+
+    function renderTree() {
+      const kw = document.getElementById("searchInput").value.trim().toLowerCase();
+      const box = document.getElementById("treeContainer");
+      let html = "";
+
+      DB.forEach(gr => {
+        if (gradeFilter !== "all" && gr.grade !== gradeFilter) return;
+        let chapHtml = "";
+
+        gr.chapters.forEach(ch => {
+          const matchedLessons = ch.lessons.filter(ls =>
+            !kw ||
+            ls.title.toLowerCase().includes(kw) ||
+            ch.title.toLowerCase().includes(kw) ||
+            ls.summary.some(s => s.toLowerCase().includes(kw))
+          );
+          if (!matchedLessons.length) return;
+
+          chapHtml += `<div class="chap-block">
+            <div class="chap-head" onclick="this.parentElement.classList.toggle('collapsed')">
+              <span>📁 ${ch.title}</span><span>▼</span>
+            </div>
+            <div class="lesson-list">`;
+          matchedLessons.forEach(ls => {
+            const icon = (ls.type === "De_thi" || ls.type === "On_thi_TN") ? "📝" : "📄";
+            const act = ls.id === selectedLessonId ? "active" : "";
+            chapHtml += `<button type="button" class="lesson-btn ${act}" onclick="showLesson('${gr.grade}', '${ch.id}', '${ls.id}')">${icon} ${ls.title}</button>`;
+          });
+          chapHtml += `</div></div>`;
+        });
+
+        if (chapHtml) {
+          html += `<div class="grade-block">
+            <div class="grade-head"><span>${gr.title}</span><span>Khối ${gr.grade}</span></div>
+            ${chapHtml}
+          </div>`;
+        }
+      });
+
+      box.innerHTML = html || `<p style="color:#64748b; font-size:0.85rem; padding:8px;">Không tìm thấy nội dung khớp từ khóa.</p>`;
+    }
+
+    function showWelcome() {
+      let totalLessons = 0, totalExams = 0, totalChapters = 0;
+      DB.forEach(g => {
+        totalChapters += g.chapters.length;
+        g.chapters.forEach(c => {
+          c.lessons.forEach(l => {
+            if (l.type === "Bai_hoc") totalLessons++;
+            else totalExams++;
+          });
+        });
+      });
+
+      document.getElementById("detailPanel").innerHTML = `
+        <span class="badge">Chế độ xem tĩnh ngoại tuyến</span>
+        <h2 class="detail-title">Cơ Sở Dữ Liệu Mẫu — Hóa Học THPT (10, 11, 12)</h2>
+        <p class="detail-meta">Chọn bất kỳ bài học hoặc đề thi nào ở cây thư mục bên trái để xem đầy đủ: Lý thuyết trọng tâm, Công thức nhanh, Ví dụ có đáp án ẩn/hiện và Liên kết bài giảng/đề thi.</p>
+
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-num">3</div><div class="stat-label">Khối lớp (10–12)</div></div>
+          <div class="stat-card"><div class="stat-num">${totalChapters}</div><div class="stat-label">Chuyên đề / Nhóm</div></div>
+          <div class="stat-card"><div class="stat-num">${totalLessons}</div><div class="stat-label">Bài học chi tiết</div></div>
+          <div class="stat-card"><div class="stat-num">${totalExams}</div><div class="stat-label">Đề kiểm tra &amp; Ôn TN</div></div>
+        </div>
+
+        <div class="section-card">
+          <h3>💡 Mẹo sử dụng tệp HTML tĩnh này</h3>
+          <ul>
+            <li>Bấm vào từng bài bên trái để duyệt trước nội dung, công thức và câu hỏi mẫu (bấm <strong>Xem đáp án</strong> ở mỗi câu).</li>
+            <li>Bấm nút <strong>⬇ Xuất ra CSV cho Google Sheets</strong> trên góc phải bất cứ lúc nào để tải bảng dữ liệu 7 cột chuẩn (<code>ma_muc, parent_id, khoi_lop, ten_bai, loai_muc, link_video_youtube, link_bai_tap</code>) đưa thẳng lên Google Sheets đồng bộ vào app CH Play.</li>
+            <li>Để thêm bài mới hoặc sửa nội dung, chỉ cần mở file này bằng Notepad/VS Code và thêm vào mảng <code>const DB = [...]</code>.</li>
+          </ul>
+        </div>
+      `;
+    }
+
+    function showLesson(grade, chapId, lessonId) {
+      selectedLessonId = lessonId;
+      renderTree();
+      const gr = DB.find(x => x.grade === grade);
+      const ch = gr.chapters.find(x => x.id === chapId);
+      const ls = ch.lessons.find(x => x.id === lessonId);
+
+      const summaryHtml = ls.summary.map(s => `<li>${s}</li>`).join("");
+      const formulasHtml = ls.formulas.map(f => `<div class="formula-box">${f}</div>`).join("");
+      const examplesHtml = ls.examples.map((ex, i) => `
+        <div class="qa-item" id="qa-${i}">
+          <div class="qa-q">Câu ${i + 1}: ${ex.q}</div>
+          <button type="button" class="qa-toggle" onclick="document.getElementById('qa-${i}').classList.toggle('open')">Xem / Ẩn đáp án</button>
+          <div class="qa-a"><strong>Đáp án:</strong> ${ex.a}</div>
+        </div>
+      `).join("");
+
+      document.getElementById("detailPanel").innerHTML = `
+        <div>
+          <span class="badge ${badgeClass(grade, ls.type)}">Khối ${grade}</span>
+          <span class="badge">${typeLabel(ls.type)}</span>
+          <span class="badge">Mã: ${ls.id}</span>
+        </div>
+        <h2 class="detail-title">${ls.title}</h2>
+        <p class="detail-meta">Thuộc: <strong>${ch.title}</strong> (${gr.title})</p>
+
+        <div class="section-card">
+          <h3>📌 1. Kiến thức trọng tâm</h3>
+          <ul>${summaryHtml}</ul>
+        </div>
+
+        <div class="section-card">
+          <h3>🧮 2. Công thức &amp; Quy tắc ghi nhớ</h3>
+          ${formulasHtml}
+        </div>
+
+        <div class="section-card">
+          <h3>✍️ 3. Câu hỏi / Ví dụ minh họa</h3>
+          ${examplesHtml}
+        </div>
+
+        <div class="section-card">
+          <h3>🔗 4. Liên kết đồng bộ (YouTube &amp; Azota)</h3>
+          <div class="link-row">
+            <a href="${ls.video}" target="_blank" rel="noopener" class="ext-link ext-yt">▶ Video bài giảng / Chữa đề</a>
+            <a href="${ls.quiz}" target="_blank" rel="noopener" class="ext-link ext-az">📝 Đề luyện tập / Kiểm tra</a>
+          </div>
+        </div>
+      `;
+    }
+
+    function exportCSV() {
+      const rows = [["ma_muc", "parent_id", "khoi_lop", "ten_bai", "loai_muc", "link_video_youtube", "link_bai_tap"]];
+      const esc = v => `"${String(v || "").replace(/"/g, '""')}"`;
+
+      DB.forEach(gr => {
+        const gId = "K" + gr.grade;
+        rows.push([gId, "", gr.grade, gr.title, "Thu_muc", "", ""]);
+        gr.chapters.forEach(ch => {
+          rows.push([ch.id, gId, gr.grade, ch.title, "Thu_muc", "", ""]);
+          ch.lessons.forEach(ls => {
+            rows.push([ls.id, ch.id, gr.grade, ls.title, ls.type, ls.video, ls.quiz]);
+          });
+        });
+      });
+
+      const csv = "\uFEFF" + rows.map(r => r.map(esc).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "csdl_hoa_10_11_12_tu_html.csv";
+      a.click();
+    }
+
+    renderTree();
+    showWelcome();
+  </script>
+</body>
+</html>
